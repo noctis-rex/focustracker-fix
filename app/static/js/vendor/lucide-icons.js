@@ -1,0 +1,1 @@
+/* This is a placeholder for lucide-icons.js */

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusTrack - Business Goal Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/tailwind.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.5s ease;
+        }
+        /* Dark Mode Styles */
+        body.dark-mode {
+            background: #000A18;
+            color: #A0FEFF;
+        }
+        .dark-mode .bg-white {
+            background: #00172D !important;
+            border-color: #0F2A3F !important;
+        }
+        .dark-mode .text-gray-800 {
+            color: #A0FEFF !important;
+        }
+        /* Cyber Toggle Styles */
+        .cyber-toggle {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            border-radius: 15px;
+            background: #0F2A3F;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
+            border: 1px solid #00F2FF;
+        }
+        .cyber-toggle.active {
+            background: linear-gradient(135deg, #00F2FF 0%, #00B7FF 100%);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.6);
+        }
+        .toggle-knob {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00172D;
+            font-size: 12px;
+        }
+        .cyber-toggle.active .toggle-knob {
+            left: 32px;
+            background: #000A18;
+            color: #00F2FF;
+        }
+        /* Particle Background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        /* Fog Effect */
+        .fog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 10, 24, 0.7);
+            backdrop-filter: blur(2px);
+            z-index: -1;
+            pointer-events: none;
+        }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.5s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        .task-item:hover .task-actions {
+            opacity: 1;
+        }
+        .pomodoro-timer {
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div class="max-w-md mx-auto min-h-screen bg-white shadow-lg flex flex-col">
+        <!-- Header -->
+        <header class="bg-indigo-600 text-white p-4 sticky top-0 z-10">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-bullseye text-xl"></i>
+                    <h1 class="text-xl font-bold">FocusTrack</h1>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button id="stats-btn" class="p-1 rounded-full hover:bg-indigo-500 transition">
+                        <i class="fas fa-chart-line"></i>
+                    </button>
+                    <button id="settings-btn" class="p-1 rounded-full hover:bg-indigo-500 transition">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Date and Progress -->
+            <div class="mt-4 flex justify-between items-center">
+                <div>
+                    <p class="text-sm opacity-80">Today is</p>
+                    <p class="font-medium" id="current-date">Monday, June 12</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm opacity-80">Daily Progress</p>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-24 h-2 bg-indigo-300 rounded-full overflow-hidden">
+                            <div class="h-full bg-white rounded-full" style="width: 0%" id="daily-progress-bar"></div>
+                        </div>
+                        <span class="text-sm font-medium" id="daily-progress-text">0%</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-4">
+            <!-- Priority Tasks -->
+            <section class="mb-6">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="font-semibold text-lg flex items-center">
+                        <i class="fas fa-exclamation-circle text-red-500 mr-2"></i>
+                        Priority Tasks
+                    </h2>
+                    <span class="text-sm bg-red-100 text-red-600 px-2 py-1 rounded-full" id="priority-tasks-count">0 tasks</span>
+                </div>
+                <div class="space-y-3" id="priority-tasks">
+                    <!-- Task items will be added here by JavaScript -->
+                </div>
+            </section>
+            <!-- Regular Tasks -->
+            <section class="mb-6">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="font-semibold text-lg flex items-center">
+                        <i class="fas fa-tasks text-indigo-500 mr-2"></i>
+                        My Tasks
+                    </h2>
+                    <button id="add-task-btn" class="text-sm bg-indigo-600 text-white px-3 py-1 rounded-full hover:bg-indigo-700 transition">
+                        <i class="fas fa-plus mr-1"></i> Add Task
+                    </button>
+                </div>
+                <div class="space-y-3" id="regular-tasks">
+                    <!-- Task items will be added here by JavaScript -->
+                </div>
+            </section>
+            <!-- Time Blocking -->
+            <section class="mb-6">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="font-semibold text-lg flex items-center">
+                        <i class="fas fa-clock text-blue-500 mr-2"></i>
+                        Time Blocks
+                    </h2>
+                    <button id="add-block-btn" class="text-sm bg-blue-600 text-white px-3 py-1 rounded-full hover:bg-blue-700 transition">
+                        <i class="fas fa-plus mr-1"></i> Add Block
+                    </button>
+                </div>
+                <div class="bg-blue-50 dark:bg-[#0F2A3F] rounded-lg p-3" id="time-blocks-container">
+                    <!-- Time blocks will be added here by JavaScript -->
+                </div>
+            </section>
+            <!-- Pomodoro Timer -->
+            <section class="mb-6">
+                <h2 class="font-semibold text-lg flex items-center mb-3">
+                    <i class="fas fa-hourglass-half text-purple-500 mr-2"></i>
+                    Focus Timer
+                </h2>
+                <div class="pomodoro-timer bg-gradient-to-br from-purple-600 to-indigo-600 text-white rounded-xl p-6 text-center">
+                    <div class="flex justify-center mb-4">
+                        <svg class="w-40 h-40">
+                            <circle
+                                class="progress-ring__circle"
+                                stroke="rgba(255,255,255,0.2)"
+                                stroke-width="8"
+                                fill="transparent"
+                                r="60"
+                                cx="80"
+                                cy="80"
+                            />
+                            <circle
+                                class="progress-ring__circle"
+                                stroke="white"
+                                stroke-width="8"
+                                stroke-linecap="round"
+                                fill="transparent"
+                                r="60"
+                                cx="80"
+                                cy="80"
+                                stroke-dasharray="377"
+                                stroke-dashoffset="188.5"
+                            />
+                        </svg>
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
+                            <div id="timer-display" class="text-3xl font-bold">25:00</div>
+                            <div id="timer-state" class="text-sm opacity-80">Focus Time</div>
+                        </div>
+                    </div>
+                    <div class="flex justify-center space-x-4">
+                        <button id="start-timer" class="bg-white text-purple-600 px-6 py-2 rounded-full font-medium hover:bg-purple-50 transition">
+                            <i class="fas fa-play mr-1"></i> Start
+                        </button>
+                        <button id="reset-timer" class="bg-transparent border border-white px-6 py-2 rounded-full font-medium hover:bg-white hover:bg-opacity-10 transition">
+                            <i class="fas fa-redo mr-1"></i> Reset
+                        </button>
+                    </div>
+                    <div class="mt-4 flex justify-center space-x-3">
+                        <button class="timer-preset px-3 py-1 rounded-full text-xs bg-white bg-opacity-10 hover:bg-opacity-20" data-minutes="25">25 min</button>
+                        <button class="timer-preset px-3 py-1 rounded-full text-xs bg-white bg-opacity-10 hover:bg-opacity-20" data-minutes="50">50 min</button>
+                        <button class="timer-preset px-3 py-1 rounded-full text-xs bg-white bg-opacity-10 hover:bg-opacity-20" data-minutes="10">10 min</button>
+                    </div>
+                </div>
+            </section>
+            <!-- Achievements -->
+            <section>
+                <h2 class="font-semibold text-lg flex items-center mb-3">
+                    <i class="fas fa-trophy text-yellow-500 mr-2"></i>
+                    Achievements
+                </h2>
+                <div class="grid grid-cols-3 gap-3" id="achievements-container">
+                    <!-- Achievements will be added here by JavaScript -->
+                </div>
+            </section>
+        </main>
+        <!-- Bottom Navigation -->
+        <nav class="bg-white dark:bg-[#00172D] border-t border-gray-200 dark:border-[#0F2A3F] p-2 sticky bottom-0">
+            <div class="flex justify-around">
+                <button class="nav-tab p-2 rounded-full" data-tab="calendar">
+                    <i class="fas fa-home text-xl"></i>
+                </button>
+                <button class="nav-tab p-2 rounded-full" data-tab="calendar">
+                    <i class="fas fa-calendar text-xl"></i>
+                </button>
+                <button class="nav-tab p-2 rounded-full" data-tab="analytics">
+                    <i class="fas fa-chart-pie text-xl"></i>
+                </button>
+                <button class="nav-tab p-2 rounded-full" data-tab="profile">
+                    <i class="fas fa-user text-xl"></i>
+                </button>
+            </div>
+        </nav>
+    </div>
+    <!-- Add Task Modal -->
+    <div id="task-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-[#00172D] rounded-lg w-full max-w-md mx-4">
+            <div class="p-4 border-b border-gray-200 dark:border-[#0F2A3F]">
+                <h3 class="font-semibold text-lg dark:text-[#A0FEFF]">Add New Task</h3>
+            </div>
+            <div class="p-4">
+                <form id="task-form">
+                    <input type="hidden" id="task-id" value="">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 dark:text-[#7DF9FF]">Task Name</label>
+                        <input type="text" id="task-name" class="w-full px-3 py-2 border border-gray-300 dark:border-[#0F2A3F] dark:bg-[#00172D] dark:text-[#A0FEFF] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 dark:text-[#7DF9FF]">Priority</label>
+                        <select id="task-priority" class="w-full px-3 py-2 border border-gray-300 dark:border-[#0F2A3F] dark:bg-[#00172D] dark:text-[#A0FEFF] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="normal">Normal</option>
+                            <option value="high">High Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="low">Low Priority</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 dark:text-[#7DF9FF]">Due Date</label>
+                        <input type="date" id="task-due" class="w-full px-3 py-2 border border-gray-300 dark:border-[#0F2A3F] dark:bg-[#00172D] dark:text-[#A0FEFF] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 dark:text-[#7DF9FF]">Time Estimate (minutes)</label>
+                        <input type="number" id="task-time-estimate" min="5" step="5" class="w-full px-3 py-2 border border-gray-300 dark:border-[#0F2A3F] dark:bg-[#00172D] dark:text-[#A0FEFF] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 dark:text-[#7DF9FF]">Category</label>
+                        <select id="task-category" class="w-full px-3 py-2 border border-gray-300 dark:border-[#0F2A3F] dark:bg-[#00172D] dark:text-[#A0FEFF] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Select Category</option>
+                            <option value="Planning">Planning</option>
+                            <option value="Meetings">Meetings</option>
+                            <option value="Development">Development</option>
+                            <option value="Client Work">Client Work</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="task-reminder" class="rounded text-indigo-600 focus:ring-indigo-500 dark:bg-[#00172D] dark:border-[#0F2A3F]">
+                            <span class="ml-2 text-sm text-gray-700 dark:text-[#7DF9FF]">Set Reminder</span>
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="p-4 border-t border-gray-200 dark:border-[#0F2A3F] flex justify-end space-x-3">
+                <button id="cancel-task" class="px-4 py-2 border border-gray-300 dark:border-[#0F2A3F] rounded-md text-gray-700 dark:text-[#A0FEFF] hover:bg-gray-50 dark:hover:bg-[#0F2A3F]">Cancel</button>
+                <button id="save-task" class="px-4 py-2 bg-indigo-600 dark:bg-[#00B7FF] text-white rounded-md hover:bg-indigo-700 dark:hover:bg-[#00F2FF]">Save Task</button>
+            </div>
+        </div>
+    </div>
+    <!-- Add Time Block Modal -->
+    <div id="time-block-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-[#00172D] rounded-lg w-full max-w-md mx-4">
+            <div class="p-4 border-b border-gray-200 dark:border-[#0F2A3F]">
+                <h3 class="font-semibold text-lg dark:text-[#A0FEFF]">Add Time Block</h3>
+            </div>
+            <div class="p-4">
+                <form id="time-block-form">
+                    <input type="hidden" id="time-block-id" value="">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 dark:text-[#7DF9FF]">Title</label>
+                        <input type="text" id="time-block-title" class="w-full px-3 py-2 border border-gray-300 dark:border-[#0F2A3F] dark:bg-[#00172D] dark:text-[#A0FEFF] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 dark:text-[#7DF9FF]">Description</label>
+                        <textarea id="time-block-description" class="w-full px-3 py-2 border border-gray-300 dark:border-[#0F2A3F] dark:bg-[#00172D] dark:text-[#A0FEFF] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" rows="3"></textarea>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1 dark:text-[#7DF9FF]">Start Time</label>
+                            <input type="time" id="time-block-start" class="w-full px-3 py-2 border border-gray-300 dark:border-[#0F2A3F] dark:bg-[#00172D] dark:text-[#A0FEFF] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1 dark:text-[#7DF9FF]">End Time</label>
+                            <input type="time" id="time-block-end" class="w-full px-3 py-2 border border-gray-300 dark:border-[#0F2A3F] dark:bg-[#00172D] dark:text-[#A0FEFF] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 dark:text-[#7DF9FF]">Category</label>
+                        <select id="time-block-category" class="w-full px-3 py-2 border border-gray-300 dark:border-[#0F2A3F] dark:bg-[#00172D] dark:text-[#A0FEFF] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="Planning">Planning</option>
+                            <option value="Meetings">Meetings</option>
+                            <option value="Development">Development</option>
+                            <option value="Client Work">Client Work</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1 dark:text-[#7DF9FF]">Intensity</label>
+                        <select id="time-block-intensity" class="w-full px-3 py-2 border border-gray-300 dark:border-[#0F2A3F] dark:bg-[#00172D] dark:text-[#A0FEFF] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="1">Very Low</option>
+                            <option value="2">Low</option>
+                            <option value="3" selected>Medium</option>
+                            <option value="4">High</option>
+                            <option value="5">Very High</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="p-4 border-t border-gray-200 dark:border-[#0F2A3F] flex justify-end space-x-3">
+                <button id="cancel-time-block" class="px-4 py-2 border border-gray-300 dark:border-[#0F2A3F] rounded-md text-gray-700 dark:text-[#A0FEFF] hover:bg-gray-50 dark:hover:bg-[#0F2A3F]">Cancel</button>
+                <button id="save-time-block" class="px-4 py-2 bg-blue-600 dark:bg-[#00B7FF] text-white rounded-md hover:bg-blue-700 dark:hover:bg-[#00F2FF]">Save Block</button>
+            </div>
+        </div>
+    </div>
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-[#00172D] rounded-lg w-full max-w-md mx-4">
+            <div class="p-4 border-b border-gray-200 dark:border-[#0F2A3F]">
+                <h3 class="font-semibold text-lg dark:text-[#A0FEFF]">Settings</h3>
+            </div>
+            <div class="p-4">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h4 class="font-medium dark:text-[#A0FEFF]">Dark Mode</h4>
+                        <p class="text-sm text-gray-500 dark:text-[#7DF9FF]">Hacker Blue Theme</p>
+                    </div>
+                    <div id="dark-mode-toggle" class="cyber-toggle">
+                        <div class="toggle-knob">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-medium dark:text-[#A0FEFF]">Notification Preferences</h4>
+                        <div class="space-y-2 mt-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" id="notification-task-reminders" class="rounded text-indigo-600 focus:ring-indigo-500 dark:bg-[#00172D] dark:border-[#0F2A3F]">
+                                <span class="ml-2 text-sm text-gray-700 dark:text-[#7DF9FF]">Task Reminders</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" id="notification-focus-alerts" class="rounded text-indigo-600 focus:ring-indigo-500 dark:bg-[#00172D] dark:border-[#0F2A3F]">
+                                <span class="ml-2 text-sm text-gray-700 dark:text-[#7DF9FF]">Focus Session Alerts</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" id="notification-achievements" class="rounded text-indigo-600 focus:ring-indigo-500 dark:bg-[#00172D] dark:border-[#0F2A3F]">
+                                <span class="ml-2 text-sm text-gray-700 dark:text-[#7DF9FF]">Achievement Notifications</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-medium dark:text-[#A0FEFF]">Weekly Focus Goal</h4>
+                        <div class="flex mt-2">
+                            <input 
+                                type="number" 
+                                id="weekly-goal" 
+                                min="5" 
+                                max="50"
+                                class="w-20 px-3 py-2 border border-gray-300 dark:border-[#0F2A3F] dark:bg-[#00172D] dark:text-[#A0FEFF] rounded-l-md"
+                            >
+                            <span class="px-3 py-2 border border-gray-300 dark:border-[#0F2A3F] bg-gray-50 dark:bg-[#0F2A3F] rounded-r-md">
+                                hours
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-200 dark:border-[#0F2A3F] flex justify-end">
+                <button id="close-settings" class="px-4 py-2 bg-indigo-600 dark:bg-[#00B7FF] text-white rounded-md hover:bg-indigo-700 dark:hover:bg-[#00F2FF]">Save & Close</button>
+            </div>
+        </div>
+    </div>
+    <!-- Stats Modal -->
+    <div id="stats-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-[#00172D] rounded-lg w-full max-w-md mx-4">
+            <div class="p-4 border-b border-gray-200 dark:border-[#0F2A3F]">
+                <h3 class="font-semibold text-lg dark:text-[#A0FEFF]">Your Productivity Stats</h3>
+            </div>
+            <div class="p-4">
+                <div class="mb-6">
+                    <h4 class="font-medium text-gray-700 dark:text-[#7DF9FF] mb-2">Task Completion</h4>
+                    <div class="h-40">
+                        <canvas id="task-completion-chart" width="400" height="160"></canvas>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="font-medium text-gray-700 dark:text-[#7DF9FF] mb-2">Focus Time</h4>
+                    <div class="flex items-center">
+                        <div class="w-16 h-16 mr-4 relative">
+                            <svg class="w-full h-full">
+                                <circle
+                                    class="progress-ring__circle"
+                                    stroke="#E5E7EB"
+                                    stroke-width="8"
+                                    fill="transparent"
+                                    r="28"
+                                    cx="32"
+                                    cy="32"
+                                />
+                                <circle
+                                    id="focus-progress-circle"
+                                    class="progress-ring__circle"
+                                    stroke="#4F46E5"
+                                    stroke-width="8"
+                                    stroke-linecap="round"
+                                    fill="transparent"
+                                    r="28"
+                                    cx="32"
+                                    cy="32"
+                                    stroke-dasharray="176"
+                                    stroke-dashoffset="70.4"
+                                />
+                            </svg>
+                            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
+                                <div id="focus-percentage" class="text-sm font-bold text-indigo-600">60%</div>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-sm"><span id="focus-hours" class="font-medium">12.5 hours</span> of focused work</p>
+                            <p class="text-sm text-gray-500 dark:text-[#7DF9FF]">Your weekly goal: <span id="weekly-goal-value">20</span> hours</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-medium text-gray-700 dark:text-[#7DF9FF] mb-2">Recent Achievements</h4>
+                    <div id="recent-achievements" class="space-y-3">
+                        <!-- Achievements will be added here by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-200 dark:border-[#0F2A3F] flex justify-end">
+                <button id="close-stats" class="px-4 py-2 bg-indigo-600 dark:bg-[#00B7FF] text-white rounded-md hover:bg-indigo-700 dark:hover:bg-[#00F2FF]">Close</button>
+            </div>
+        </div>
+    </div>
+    <div class="particles" id="particles-js"></div>
+    <div class="fog-overlay"></div>
+    <script src="{{ url_for('static', filename='vendor/particles.js') }}"></script>
+    <script src="{{ url_for('static', filename='vendor/lucide-icons.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

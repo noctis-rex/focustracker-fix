@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FocusTrack - Profile</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+body {
+font-family: 'Inter', sans-serif;
+-webkit-tap-highlight-color: transparent;
+transition: background 0.5s ease;
+}
+/* Dark Mode Styles */
+body.dark-mode {
+background: #000A18;
+color: #A0FEFF;
+}
+.dark-mode .bg-white {
+background: #00172D !important;
+border-color: #0F2A3F !important;
+}
+.dark-mode .text-gray-800 {
+color: #A0FEFF !important;
+}
+/* Cyber Toggle Styles */
+.cyber-toggle {
+position: relative;
+width: 60px;
+height: 30px;
+border-radius: 15px;
+background: #0F2A3F;
+cursor: pointer;
+transition: all 0.3s;
+box-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
+border: 1px solid #00F2FF;
+}
+.cyber-toggle.active {
+background: linear-gradient(135deg, #00F2FF 0%, #00B7FF 100%);
+box-shadow: 0 0 15px rgba(0, 242, 255, 0.6);
+}
+.toggle-knob {
+position: absolute;
+width: 26px;
+height: 26px;
+border-radius: 50%;
+background: white;
+top: 2px;
+left: 2px;
+transition: all 0.3s;
+display: flex;
+align-items: center;
+justify-content: center;
+color: #00172D;
+font-size: 12px;
+}
+.cyber-toggle.active .toggle-knob {
+left: 32px;
+background: #000A18;
+color: #00F2FF;
+}
+/* Custom scrollbar */
+::-webkit-scrollbar {
+width: 6px;
+}
+::-webkit-scrollbar-track {
+background: #f1f1f1;
+border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+background: #888;
+border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+background: #555;
+}
+</style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+<div class="max-w-md mx-auto min-h-screen bg-white shadow-lg flex flex-col">
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white p-4 sticky top-0 z-10">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-user-circle text-xl"></i>
+                <h1 class="text-xl font-bold">Profile</h1>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-4">
+        <section class="mb-6">
+            <h2 class="font-semibold text-lg flex items-center mb-3">
+                <i class="fas fa-info-circle text-indigo-500 mr-2"></i>
+                User Information
+            </h2>
+            <div class="bg-white border border-gray-200 rounded-lg p-4">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                    <input type="text" id="profile-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="profile-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" readonly>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Weekly Focus Goal (hours)</label>
+                    <input type="number" id="profile-weekly-goal" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-medium text-gray-700">Dark Mode</h4>
+                    <div id="dark-mode-toggle" class="cyber-toggle">
+                        <div class="toggle-knob">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                    </div>
+                </div>
+                <button id="save-profile" class="w-full bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition">Save Profile</button>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="font-semibold text-lg flex items-center mb-3">
+                <i class="fas fa-trophy text-yellow-500 mr-2"></i>
+                My Achievements
+            </h2>
+            <div class="grid grid-cols-2 gap-3" id="profile-achievements-list">
+                <!-- Achievements will be rendered here by JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bg-white border-t border-gray-200 p-2 sticky bottom-0">
+        <div class="flex justify-around">
+            <a href="{{ url_for('routes.dashboard') }}" class="p-2 text-gray-500 hover:text-indigo-600 rounded-full">
+                <i class="fas fa-home text-xl"></i>
+            </a>
+            <a href="{{ url_for('routes.calendar') }}" class="p-2 text-gray-500 hover:text-indigo-600 rounded-full">
+                <i class="fas fa-calendar text-xl"></i>
+            </a>
+            <a href="{{ url_for('routes.analytics') }}" class="p-2 text-gray-500 hover:text-indigo-600 rounded-full">
+                <i class="fas fa-chart-pie text-xl"></i>
+            </a>
+            <a href="{{ url_for('routes.profile') }}" class="p-2 text-indigo-600 rounded-full">
+                <i class="fas fa-user text-xl"></i>
+            </a>
+        </div>
+    </nav>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const profileNameInput = document.getElementById('profile-name');
+    const profileEmailInput = document.getElementById('profile-email');
+    const profileWeeklyGoalInput = document.getElementById('profile-weekly-goal');
+    const darkModeToggle = document.getElementById('dark-mode-toggle');
+    const saveProfileBtn = document.getElementById('save-profile');
+    const profileAchievementsList = document.getElementById('profile-achievements-list');
+
+    // Function to fetch user profile data
+    async function fetchUserProfile() {
+        try {
+            const response = await fetch('/api/user/profile');
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const user = await response.json();
+            profileNameInput.value = user.name || '';
+            profileEmailInput.value = user.email || '';
+            profileWeeklyGoalInput.value = user.weekly_goal || 0;
+            if (user.dark_mode) {
+                document.body.classList.add('dark-mode');
+                darkModeToggle.classList.add('active');
+            } else {
+                document.body.classList.remove('dark-mode');
+                darkModeToggle.classList.remove('active');
+            }
+        } catch (error) {
+            console.error('Error fetching user profile:', error);
+            alert('Failed to load user profile.');
+        }
+    }
+
+    // Function to update user profile data
+    async function updateUserProfile() {
+        try {
+            const response = await fetch('/api/user/profile', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    name: profileNameInput.value,
+                    weekly_goal: parseInt(profileWeeklyGoalInput.value),
+                    dark_mode: document.body.classList.contains('dark-mode'),
+                }),
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            alert('Profile updated successfully!');
+        } catch (error) {
+            console.error('Error updating user profile:', error);
+            alert('Failed to update user profile.');
+        }
+    }
+
+    // Function to fetch and display achievements (reused from analytics.html)
+    async function fetchAchievements() {
+        try {
+            const response = await fetch('/api/analytics/achievements');
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const achievements = await response.json();
+
+            profileAchievementsList.innerHTML = ''; // Clear previous achievements
+            if (achievements.length === 0) {
+                profileAchievementsList.innerHTML = '<p class="text-gray-500">No achievements yet.</p>';
+                return;
+            }
+
+            achievements.forEach(achievement => {
+                const achievedClass = achievement.achieved ? 'bg-yellow-50' : 'bg-gray-100 opacity-50';
+                const iconClass = achievement.achieved ? 'text-yellow-500' : 'text-gray-500';
+                const achievementHtml = `
+                    <div class="${achievedClass} rounded-lg p-3 text-center">
+                        <div class="w-12 h-12 ${achievement.achieved ? 'bg-yellow-100' : 'bg-gray-200'} rounded-full flex items-center justify-center mx-auto mb-2">
+                            <i class="fas ${achievement.icon} ${iconClass}"></i>
+                        </div>
+                        <p class="text-xs font-medium">${achievement.name}</p>
+                        <p class="text-xs text-gray-500">${achievement.achieved ? `Achieved on ${new Date(achievement.achieved_at).toLocaleDateString()}` : `Progress: ${achievement.progress}/${achievement.target}`}</p>
+                    </div>
+                `;
+                profileAchievementsList.innerHTML += achievementHtml;
+            });
+
+        } catch (error) {
+            console.error('Error fetching achievements:', error);
+            profileAchievementsList.innerHTML = '<p class="text-red-500">Failed to load achievements.</p>';
+        }
+    }
+
+    // Event Listeners
+    saveProfileBtn.addEventListener('click', updateUserProfile);
+    darkModeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        darkModeToggle.classList.toggle('active');
+    });
+
+    // Initial data load
+    fetchUserProfile();
+    fetchAchievements();
+});
+</script>
+</body>
+</html>
